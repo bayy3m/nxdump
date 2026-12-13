@@ -15,9 +15,13 @@ android {
         // CI: VERSION_NAME from a v* tag (v1.2.3 -> 1.2.3), VERSION_CODE the run number
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = System.getenv("VERSION_NAME")?.removePrefix("v")?.takeIf { it.isNotBlank() } ?: "1.0"
+        // ARM64 only (Black Shark 2 / Snapdragon 855+). Harmless if no dependency ships native libraries.
+        ndk { abiFilters += "arm64-v8a" }
     }
 
+    // Only a real, non-empty keystore counts; otherwise the release build falls back to the debug key.
     val ciKeystore = System.getenv("KEYSTORE_FILE")
+        ?.takeIf { it.isNotBlank() && java.io.File(it).let { f -> f.isFile && f.length() > 0L } }
     signingConfigs {
         if (ciKeystore != null) {
             create("ci") {
