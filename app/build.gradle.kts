@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -21,7 +23,7 @@ android {
 
     // Only a real, non-empty keystore counts; otherwise the release build falls back to the debug key.
     val ciKeystore = System.getenv("KEYSTORE_FILE")
-        ?.takeIf { it.isNotBlank() && java.io.File(it).let { f -> f.isFile && f.length() > 0L } }
+        ?.takeIf { it.isNotBlank() && File(it).let { f -> f.isFile && f.length() > 0L } }
     signingConfigs {
         if (ciKeystore != null) {
             create("ci") {
